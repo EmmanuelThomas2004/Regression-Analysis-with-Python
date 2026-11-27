@@ -1,0 +1,46 @@
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+df = pd.DataFrame({
+    'Area': [1000, 1200, 1500, 1800, 2000, 2200, 2500, 2800, 3000, 3200],
+    'Bedrooms': [2, 2, 3, 3, 4, 4, 5, 5, 5, 6],
+    'Age': [10, 8, 5, 4, 3, 2, 1, 2, 1, 1],
+    'Price': [35, 40, 55, 65, 75, 85, 100, 110, 120, 130]
+})
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+X = df[['Area','Bedrooms','Age']]
+Y = df[['Price']]
+vif = pd.DataFrame()
+vif["feature"] = X.columns
+vif["vif"] = [variance_inflation_factor(X.values,i)
+               for i in range (X.shape[1])]
+print(vif)
+print(df.corr(method="pearson"))
+import statsmodels.api as sm
+X = sm.add_constant(X)
+model = sm.OLS(Y,X).fit()
+print(model.summary())
+print(df.corr(method="pearson"))
+
+x = df[['Area']]
+y = df[['Price']]
+print(x.mean().iloc[0])
+print(y.mean())
+model = LinearRegression()
+model.fit(x,y)
+b0 = model.intercept_
+b1 = model.coef_[0]
+print(model.predict(pd.DataFrame({ 'Area' : [2400] })) [0] )
+df["prediction"] = model.predict(x)
+df["Price"] = Y
+df["Residual"] = df["Price"] - df["prediction"]
+print(df.head(5))
+from sklearn.metrics import r2_score
+y_pred = model.predict(x)
+r2 = r2_score(y_pred,y)
+print(r2*100)
+n = len(y)
+k = x.shape[1]
+sqraedr2 = 1 - ( 1 - r2)* ((n - 1)/ (n - k - 1))
+print(sqraedr2)
+
+
